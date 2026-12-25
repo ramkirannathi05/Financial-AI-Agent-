@@ -6,6 +6,8 @@ plain language. An AI analyst answers follow-up questions and compares stocks.
 
 > Educational project, not financial advice.
 
+![The app showing its signal for SAP](docs/screenshot.png)
+
 ## What it does
 
 - **Finds the stock** by company name or ticker and lets you pick the listing.

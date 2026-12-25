@@ -159,7 +159,10 @@ def summarise(a: Analysis) -> str:
             )
             if value is None
         ]
-        return f"There is no signal for {a.name}: not enough {' and '.join(missing)}."
+        text = f"There is no signal for {a.name}: not enough {' and '.join(missing)}."
+        if a.fundamental_score is None:
+            text += " Yahoo Finance sometimes holds these back, so try again in a few minutes."
+        return text
     parts = [
         f"{a.name} gets a {a.signal} signal with a score of {a.score:+.2f} "
         f"on a scale from -1 to +1. The price chart looks {_mood(a.technical_score)} "

@@ -13,7 +13,7 @@ from plotly.subplots import make_subplots
 from financial_agent import DISCLAIMER, backtest, technical
 from financial_agent.agent import AgentError, ask
 from financial_agent.analysis import BUY_ABOVE, SELL_BELOW, Analysis, analyse
-from financial_agent.data import DataError, StockData, find_company, load_stock
+from financial_agent.data import DataError, StockData, find_company, has_company_figures, load_stock
 
 BLUE, ORANGE, AQUA, RED, GREY = "#257de0", "#f47230", "#00b894", "#ec4647", "#8a8a8a"
 SIGNAL_STYLE = {
@@ -67,6 +67,8 @@ def main() -> None:
         )
         with st.spinner(f"Analysing {match.name}"):
             data = load(match.symbol)
+            if not has_company_figures(data.info):
+                load.clear(match.symbol)  # do not keep an incomplete answer
             result = analyse(data, weight)
     except DataError as exc:
         st.error(plain(str(exc)))

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+import time
 from dataclasses import dataclass, field
 
 import pandas as pd
@@ -22,6 +24,14 @@ BENCHMARKS = {
     "T": ("^N225", "Nikkei 225"),
     "HK": ("^HSI", "Hang Seng"),
 }
+
+
+# Legal forms that people leave out when they type a company name.
+LEGAL_FORMS = re.compile(
+    r"\b(aktiengesellschaft|ag|se|inc|incorporated|corp|corporation|company|co|ltd|limited|plc|"
+    r"sa|nv|spa|kgaa)\b|[^\w\s]",
+    re.IGNORECASE,
+)
 
 
 class DataError(Exception):
@@ -76,8 +86,10 @@ def find_company(query: str, limit: int = 8) -> list[Match]:
     ]
     if not matches:
         raise DataError(f"No listed company found for “{query}”.")
-    # Someone who types an exact ticker means that ticker.
-    matches.sort(key=lambda m: m.symbol.upper() != query.upper())
+    # An exact ticker comes first, then an exact name: "Siemens" is not Siemens Energy.
+    matches.sort(
+        key=lambda m: (m.symbol.upper() != query.upper(), _short_name(m.name) != _short_name(query))
+    )
     return matches
 
 
@@ -87,6 +99,10 @@ def load_stock(symbol: str, period: str = "5y") -> StockData:
     try:
         prices = _clean(ticker.history(period=period, auto_adjust=True))
         info = ticker.info or {}
+        if not has_company_figures(info):
+            # Yahoo sometimes refuses only this part. A second try often works.
+            time.sleep(2)
+            info = yf.Ticker(symbol).info or info
     except YFRateLimitError as exc:
         raise DataError("Yahoo Finance is limiting requests. Try again in a few minutes.") from exc
     except (YFException, OSError, ValueError) as exc:
@@ -117,6 +133,10 @@ def load_stock(symbol: str, period: str = "5y") -> StockData:
     return data
 
 
+def has_company_figures(info: dict) -> bool:
+    return info.get("sector") is not None or info.get("profitMargins") is not None
+
+
 def parse_news(items: list[dict]) -> list[dict]:
     """Reduce Yahoo's news items to title, source, date and link."""
     parsed = []
@@ -134,6 +154,10 @@ def parse_news(items: list[dict]) -> list[dict]:
                 }
             )
     return parsed
+
+
+def _short_name(name: str) -> str:
+    return " ".join(LEGAL_FORMS.sub(" ", name).lower().split())
 
 
 def _clean(prices: pd.DataFrame) -> pd.DataFrame:

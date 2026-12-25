@@ -18,6 +18,37 @@ def test_only_shares_and_exact_ticker_first(monkeypatch):
     assert [m.symbol for m in data.find_company("sap")] == ["SAP", "SAP.DE"]
 
 
+def test_exact_name_comes_before_similar_names(monkeypatch):
+    quotes = [
+        {"symbol": "ENR.DE", "quoteType": "EQUITY", "longname": "Siemens Energy AG"},
+        {"symbol": "SIE.DE", "quoteType": "EQUITY", "longname": "Siemens Aktiengesellschaft"},
+    ]
+    monkeypatch.setattr(data.yf, "Search", fake_search(quotes))
+    assert data.find_company("siemens")[0].symbol == "SIE.DE"
+
+
+def test_refused_company_figures_are_loaded_again(monkeypatch):
+    answers = [{"currency": "USD"}, {"currency": "USD", "sector": "Technology"}]
+    prices = pd.DataFrame({"Close": [1.0]}, index=pd.to_datetime(["2026-12-18"]))
+
+    class Ticker:
+        news = []
+
+        def __init__(self, symbol):
+            self.symbol = symbol
+
+        def history(self, **kwargs):
+            return prices
+
+        @property
+        def info(self):
+            return answers.pop(0)
+
+    monkeypatch.setattr(data.yf, "Ticker", Ticker)
+    monkeypatch.setattr(data.time, "sleep", lambda seconds: None)
+    assert data.load_stock("X").info["sector"] == "Technology"
+
+
 def test_unknown_company(monkeypatch):
     monkeypatch.setattr(data.yf, "Search", fake_search([]))
     with pytest.raises(data.DataError, match="No listed company"):
