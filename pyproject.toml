@@ -1,0 +1,16 @@
+[project]
+name = "financial-ai-agent"
+version = "0.1.0"
+description = "Stock analysis with an explained buy, hold or sell signal and an AI analyst"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
