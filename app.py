@@ -240,8 +240,8 @@ def show_patterns(a: Analysis) -> None:
     if not a.patterns:
         st.info("None of the known patterns appeared in the last 5 trading days.")
     st.caption(
-        "Patterns do not count in the score. We tested them on US and German stocks and on funds "
-        "from 2001 to 2026, and none earned more than simply holding."
+        "Patterns do not count in the score. We tested them on US, German and Indian stocks and "
+        "on funds over many years, and none earned more than simply holding."
     )
 
 

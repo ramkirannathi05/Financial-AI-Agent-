@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from . import smart_money
 from .technical import YEAR, rsi
 
 
@@ -54,6 +55,30 @@ PATTERNS = {
 }
 
 
+SMART_MONEY = {
+    "structure": Pattern(
+        "Break of structure (smart money)",
+        "The price closed above its last swing high after a falling phase.",
+        "The stocks did slightly worse than average over the next month in most markets.",
+    ),
+    "sweep": Pattern(
+        "Liquidity sweep (smart money)",
+        "The price fell below its last swing low and closed back above it.",
+        "The stocks beat the average in India, but not in the US, Germany or funds since 2015.",
+    ),
+    "gap": Pattern(
+        "Fair value gap (smart money)",
+        "The price came back into a gap left by a strong rise, and the gap held.",
+        "The stocks did about as well as any others, so it gave no advantage.",
+    ),
+    "block": Pattern(
+        "Order block (smart money)",
+        "The price came back to the last falling day before a breakout, and that level held.",
+        "The stocks did slightly worse than average over the next month in most markets.",
+    ),
+}
+
+
 def detect(prices: pd.DataFrame) -> pd.DataFrame:
     """Find each pattern on each day. `prices` needs Open, High, Low and Close."""
     open_, high, low, close = (prices[k] for k in ("Open", "High", "Low", "Close"))
@@ -84,7 +109,9 @@ def recent(prices: pd.DataFrame, days: int = 5) -> list[dict]:
     """The patterns seen in the last few trading days, newest first."""
     if not {"Open", "High", "Low", "Close"} <= set(prices.columns):
         return []
-    seen = detect(prices).tail(days)
+    smart = smart_money.detect(prices)
+    smart["structure"] &= ~smart["structure"].shift(1, fill_value=False)  # only the day it turns
+    seen = detect(prices).join(smart[list(SMART_MONEY)]).tail(days)
     found = [
         {
             "name": pattern.name,
@@ -92,7 +119,7 @@ def recent(prices: pd.DataFrame, days: int = 5) -> list[dict]:
             "meaning": pattern.meaning,
             "tested": pattern.lesson,
         }
-        for key, pattern in PATTERNS.items()
+        for key, pattern in {**PATTERNS, **SMART_MONEY}.items()
         if seen[key].any()
     ]
     return sorted(found, key=lambda p: p["date"], reverse=True)

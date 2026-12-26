@@ -39,8 +39,37 @@ first half of this table and called it a winning strategy.
   (12.1% against 8.2% a year since 2015). It failed in the US, so this may be luck.
 - **Candle patterns earned almost nothing** after costs, in every group and both periods.
 
+## Smart money concepts and combined signals
+
+14 more rules: liquidity sweeps, fair value gaps, order blocks and breaks of structure, alone and
+together with trend, momentum, strength against the index, volume and candles. Each rule buys the
+stocks that show its signal. Indian stocks were added as a market that played no part in choosing.
+
+**Result: no rule earned more than holding, in any market or period. Adding more signals did not
+help.** Growth per year from 2015 to 2026:
+
+| Rule | US | Germany | Funds | India |
+|---|---|---|---|---|
+| Hold all | 12.1% | 8.2% | 9.7% | 15.7% |
+| Liquidity sweep (chosen on 2001-2014) | 4.6% | -0.2% | 4.1% | 10.2% |
+| Order block | 4.2% | 0.3% | -0.2% | 2.8% |
+| Fair value gap | 5.6% | 2.8% | 1.7% | 10.8% |
+| Smart money + uptrend | 7.2% | 2.1% | 3.9% | 10.9% |
+| At least 5 of 7 signals agree | 4.1% | 3.6% | -0.1% | 8.0% |
+| All 7 signals agree | 1.0% | -1.4% | -0.8% | 2.3% |
+
+Trading costs and days without a position explain part of this. So the test also asks a simpler
+question without costs: did the chosen stocks do better than the average stock over the next 20 days?
+Mostly not. The difference was usually below 0.3% and changed sign between markets. The best case is
+the liquidity sweep in India (+0.28%), which did not repeat in the other three groups after 2014.
+
+The rules use daily prices. Many smart money traders work with minutes or hours and draw levels by
+eye, which this test cannot judge.
+
 ## What others found
 
+- [Order blocks, fair value gaps and sweeps on four US funds](https://statoasis.com/overfit/research/ict-backtest-what-survives):
+  no version beat buy and hold.
 - [83 candle rules on the 30 Dow Jones stocks](https://dial.uclouvain.be/pr/boreal/en/object/boreal%3A136070/datastream/PDF_02/view):
   none beat buy and hold after trading costs.
 - [Published stock market effects](https://rpc.cfainstitute.org/research/cfa-digest/2016/06/does-academic-research-destroy-stock-return-predictability-digest-summary):
@@ -60,7 +89,8 @@ first half of this table and called it a winning strategy.
 ```bash
 pip install -r requirements.txt
 python research/strategy_test.py
+python research/combination_test.py
 ```
 
-This prints all 29 strategies. Yahoo Finance corrects old prices now and then, so small
+This prints every rule. Yahoo Finance corrects old prices now and then, so small
 differences are normal.

@@ -17,15 +17,16 @@ plain language. An AI analyst answers follow-up questions and compares stocks.
 - **One signal, fully explained:** you see how many points each reason adds or takes away.
 - **A check on itself:** the app replays its chart signal on the stock's past and compares it with
   simply holding the stock.
-- **Price patterns:** breakouts, 52-week highs, dips and candle patterns, each with how it did in a
-  25-year test.
+- **Price patterns:** breakouts, dips, candles and smart money concepts (order blocks, fair value
+  gaps, liquidity sweeps, breaks of structure), each with how it did in our test.
 - **AI analyst:** Claude answers questions and uses tools to look up and analyse other companies.
 
 ## Does it beat the market?
 
 No, and the project shows why. [29 well-known strategies](research/README.md) were tested on 25 years
 of US and German prices. The best one was chosen on 2001 to 2014 and then checked on 2015 to 2026,
-where it fell behind simply holding the stocks. Use the app to understand a stock, not as a promise.
+where it fell behind simply holding the stocks. 14 more rules, with smart money concepts and
+combinations of up to 7 signals, did not beat holding either. Use the app to understand a stock, not as a promise.
 
 ## Run it
 
@@ -68,7 +69,9 @@ be traced, and the language model is told to report the signal as it is.
 | `financial_agent/backtest.py` | Replays the chart signal on past prices |
 | `financial_agent/agent.py` | The AI analyst and its tools |
 | `financial_agent/patterns.py` | Finds price and candle patterns |
+| `financial_agent/smart_money.py` | Finds smart money signals with exact rules |
 | `research/strategy_test.py` | The 25-year test of 29 strategies |
+| `research/combination_test.py` | The test of smart money concepts and combined signals |
 | `app.py` | The web app |
 
 ## Limits
