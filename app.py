@@ -75,11 +75,15 @@ def main() -> None:
         return
 
     show_signal(result)
-    chart, reasons, history, news = st.tabs(["Price chart", "Reasons", "Past signals", "News"])
+    chart, reasons, found, history, news = st.tabs(
+        ["Price chart", "Reasons", "Patterns", "Past signals", "News"]
+    )
     with chart:
         show_chart(data)
     with reasons:
         show_reasons(result)
+    with found:
+        show_patterns(result)
     with history:
         show_backtest(data)
     with news:
@@ -225,6 +229,22 @@ def show_reasons(a: Analysis) -> None:
         )
 
 
+def show_patterns(a: Analysis) -> None:
+    if a.market:
+        st.write(f"**Market:** {plain(a.market)}")
+    for pattern in a.patterns:
+        st.markdown(
+            f"**{pattern['name']}** · {pattern['date']}  \n{pattern['meaning']}  \n"
+            f"*How it did in our test:* {pattern['tested']}"
+        )
+    if not a.patterns:
+        st.info("None of the known patterns appeared in the last 5 trading days.")
+    st.caption(
+        "Patterns do not count in the score. We tested them on US and German stocks and on funds "
+        "from 2001 to 2026, and none earned more than simply holding."
+    )
+
+
 def show_backtest(data: StockData) -> None:
     test = backtest.run(data)
     if test is None:
@@ -294,7 +314,7 @@ def show_agent(a: Analysis, key: str) -> None:
 
 
 def _score(value: float | None) -> str:
-    return "–" if value is None else f"{value:+.2f}"
+    return "–" if value is None else f"{round(value, 2) + 0.0:+.2f}"
 
 
 main()

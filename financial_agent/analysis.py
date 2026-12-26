@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 
 import pandas as pd
 
-from . import DISCLAIMER, fundamental, technical
+from . import DISCLAIMER, fundamental, patterns, technical
 from .data import StockData
 
 BUY_ABOVE = 0.25
@@ -40,6 +40,8 @@ class Analysis:
     risk: dict[str, float]
     analysts: dict
     news: list[dict]
+    patterns: list[dict]
+    market: str | None
     summary: str = ""
 
     def to_dict(self) -> dict:
@@ -106,6 +108,8 @@ def analyse(data: StockData, technical_weight: float = 0.5) -> Analysis:
             "target_price": data.info.get("targetMeanPrice"),
         },
         news=data.news,
+        patterns=patterns.recent(data.prices),
+        market=market_state(data),
     )
     result.summary = summarise(result)
     return result
@@ -130,6 +134,19 @@ def confidence(tech: float | None, fund: float | None, coverage: float) -> str:
     if coverage >= 0.8 and signal_for(tech) == signal_for(fund):
         return "High"
     return "Medium"
+
+
+def market_state(data: StockData) -> str | None:
+    """Is the home index above its 200-day average? Large falls mostly happen below it."""
+    if data.benchmark is None or len(data.benchmark) < 200:
+        return None
+    gap = float(data.benchmark.iloc[-1] / data.benchmark.tail(200).mean() - 1)
+    where = "above" if gap >= 0 else "below"
+    advice = "a calmer phase" if gap >= 0 else "a riskier phase for all stocks"
+    return (
+        f"The {data.benchmark_name} is {abs(gap):.1%} {where} its 200-day average, "
+        f"which has usually been {advice}."
+    )
 
 
 def performance(close: pd.Series) -> dict[str, float]:

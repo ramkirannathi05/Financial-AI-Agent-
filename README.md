@@ -17,7 +17,15 @@ plain language. An AI analyst answers follow-up questions and compares stocks.
 - **One signal, fully explained:** you see how many points each reason adds or takes away.
 - **A check on itself:** the app replays its chart signal on the stock's past and compares it with
   simply holding the stock.
+- **Price patterns:** breakouts, 52-week highs, dips and candle patterns, each with how it did in a
+  25-year test.
 - **AI analyst:** Claude answers questions and uses tools to look up and analyse other companies.
+
+## Does it beat the market?
+
+No, and the project shows why. [29 well-known strategies](research/README.md) were tested on 25 years
+of US and German prices. The best one was chosen on 2001 to 2014 and then checked on 2015 to 2026,
+where it fell behind simply holding the stocks. Use the app to understand a stock, not as a promise.
 
 ## Run it
 
@@ -59,12 +67,14 @@ be traced, and the language model is told to report the signal as it is.
 | `financial_agent/analysis.py` | Combines both into the signal and its reasons |
 | `financial_agent/backtest.py` | Replays the chart signal on past prices |
 | `financial_agent/agent.py` | The AI analyst and its tools |
+| `financial_agent/patterns.py` | Finds price and candle patterns |
+| `research/strategy_test.py` | The 25-year test of 29 strategies |
 | `app.py` | The web app |
 
 ## Limits
 
-- Weights and thresholds are rules of thumb chosen by hand. They were not fitted to data and are
-  not proven to beat the market.
+- Weights and thresholds are rules of thumb chosen by hand. They were not fitted to data, and
+  the chart half did not beat holding in the test above.
 - The same P/E scale is used for every industry, so fast-growing sectors look expensive.
 - Only the chart half can be tested on the past. Today's company figures would leak the future.
 - Data comes from Yahoo Finance through the unofficial [yfinance](https://github.com/ranaroussi/yfinance)
